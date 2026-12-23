@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light"><title>Autodiagnostic de Chalvin</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#142c3d;background:#f1f5f6;line-height:1.55}*{box-sizing:border-box}body{margin:0}header{background:#123b4c;color:white;padding:36px 20px 30px}header>div,main{max-width:760px;margin:auto}h1{font-size:clamp(28px,6vw,42px);line-height:1.1;margin:0 0 15px;letter-spacing:-.025em}header p{max-width:60ch;margin:8px 0;color:#e3eff0}main{padding:24px 16px 70px}.notice{font-size:14px;color:#425d67}.progressbox{position:sticky;top:0;z-index:2;background:#f1f5f6;padding:10px 0 15px}.progresslabel{display:flex;justify-content:space-between;font-size:14px;font-weight:650;margin-bottom:7px}.track{height:7px;background:#d3dfe2;border-radius:20px;overflow:hidden}.track div{height:100%;width:0;background:#15796d;transition:width .2s}section.group{margin:25px 0 0}h2{font-size:21px;margin:0 0 8px}fieldset{border:0;border-bottom:1px solid #d4e0e3;padding:19px 0;margin:0;min-width:0}legend{padding:0;font-size:16px;font-weight:600;line-height:1.48}.num{display:inline-block;color:#217268;font-size:14px;min-width:32px}.options{display:flex;gap:10px;margin:12px 0 0 32px}.options label{display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 14px;border:1px solid #aebfc4;border-radius:8px;background:white;cursor:pointer;font-size:15px;flex:1;max-width:175px}input[type=radio]{width:19px;height:19px;accent-color:#14766a;margin:0;flex-shrink:0}.options label:has(input:checked){border-color:#14766a;background:#e4f3ef;color:#075147}.results{background:#fff;border:1px solid #c9dadd;border-radius:12px;padding:22px;margin:32px 0 0}.results p{margin:8px 0}.score{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #e1eaeb}.score strong{font-variant-numeric:tabular-nums;font-size:21px;color:#0a665c}.muted{color:#4d656c;font-size:14px}.reflection label{display:block;font-weight:600;margin:22px 0 6px}textarea{width:100%;min-height:82px;resize:vertical;font:inherit;padding:12px;border:1px solid #9ab0b5;border-radius:8px;background:#fff}button{font:inherit;min-height:44px;border-radius:8px;padding:10px 15px;cursor:pointer}.secondary{background:white;border:1px solid #78959a;color:#173c48}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.feedback{min-height:1.5em;color:#47636a;font-size:14px}:focus-visible{outline:3px solid #d19628;outline-offset:3px}@media(max-width:400px){.options{margin-left:0}.options label{padding:8px 9px}}@media print{header{background:white;color:black;padding:0}header p{color:black}.progressbox,.actions{display:none}.results{break-inside:avoid}fieldset{break-inside:avoid}}
+</style></head><body><header><div><h1>Autodiagnostic de Chalvin</h1><p>Un temps pour observer vos habitudes relationnelles.</p><p>Répondez spontanément : « plutôt vrai » si vous agissez ainsi la plupart du temps, « plutôt faux » si cela vous arrive rarement.</p></div></header><main>
+<p class="notice">Vos réponses sont personnelles. Aucun envoi en ligne n’est effectué. Cet exercice d’auto-observation n’est pas un diagnostic.</p>
+<div class="progressbox"><div class="progresslabel"><span>Votre progression</span><span id="progressText">0 / 60</span></div><div class="track" role="progressbar" aria-label="Questions répondues" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" id="progress"><div id="bar"></div></div></div>
+<div id="questions"></div>
+<section class="results" aria-labelledby="resultTitle"><h2 id="resultTitle">Vos résultats</h2><p id="status" aria-live="polite">Répondez aux 60 questions pour afficher vos scores.</p><div id="scores" hidden></div><p class="muted">Ces totaux sont des repères pour réfléchir à vos tendances relationnelles. Ils ne définissent pas votre personnalité et ne constituent pas un diagnostic.</p></section>
+<section class="reflection"><h2>Pour prolonger votre réflexion</h2><label for="r1">Dans quelles situations suis-je à l’aise ?</label><textarea id="r1"></textarea><label for="r2">Dans quelles situations est-il plus difficile pour moi de m’affirmer ?</label><textarea id="r2"></textarea><label for="r3">Quelle compétence relationnelle voudrais-je travailler ?</label><textarea id="r3"></textarea></section>
+<div class="actions"><button class="secondary" id="pdf" type="button">Créer mon PDF</button><button class="secondary" id="backup" type="button">Sauvegarder mes réponses</button><button class="secondary" id="restore" type="button">Importer une sauvegarde</button><input id="backupFile" type="file" accept="application/json,.json" hidden><button class="secondary" id="reset" type="button">Tout recommencer</button></div><p id="exportStatus" class="feedback" role="status"></p><p id="pdfLinks" hidden><a id="pdfDownload" download="autodiagnostic_chalvin.pdf">Télécharger le PDF</a> · <a id="pdfOpen" target="_blank" rel="noopener">Ouvrir le PDF</a> <span class="muted">Sur iPhone : ouvrir le PDF, puis Partager → Enregistrer dans Fichiers. Si rien ne se passe, ouvre cette page dans Safari plutôt que dans une application.</span></p><p id="storageStatus" class="feedback" role="status"></p><p class="muted">Source : Chalvin, D. (1995). <em>L’affirmation de soi : connaissance du problème, applications pratiques.</em> ESF. Questionnaire adapté du support Université Paris 8 / L3 Psychologie.</p></main>
+<script src="vendor/jspdf.umd.min.js"></script><script src="vendor/lato.js"></script>
+<script>
+'use strict';
+const questions = [
+"Je dis souvent oui alors que je voudrais dire non.",
+"Je défends mes droits, sans empiéter sur ceux des autres.",
+"Je préfère dissimuler ce que je pense ou ressens si je ne connais pas bien la personne.",
+"Je suis plutôt autoritaire et décidé.",
+"Il est en général plus facile et habile d’agir par personne interposée que directement.",
+"Je ne crains pas de critiquer et de dire aux gens ce que je pense.",
+"Je n’ose pas refuser certaines tâches qui manifestement ne relèvent pas de mes attributions.",
+"Je ne crains pas de donner mon opinion, même en face d’interlocuteurs hostiles.",
+"Quand il y a un débat, je préfère me tenir en retrait pour voir comment cela va tourner.",
+"On me reproche parfois d’avoir l’esprit de contradiction.",
+"J’ai du mal à écouter les autres.",
+"Je m’arrange pour être dans le secret des dieux ; cela m’a bien rendu service.",
+"On me considère en général comme assez malin et habile dans les relations.",
+"J’entretiens avec les autres des rapports fondés sur la confiance plutôt que sur la domination ou le calcul.",
+"Je préfère ne pas demander de l’aide à un collègue : il risquerait de penser que je ne suis pas compétent.",
+"Je suis timide et je me sens bloqué dès que je dois réaliser une action inhabituelle.",
+"On me dit « soupe au lait » ; je m’énerve et cela fait rire les autres.",
+"Je suis à l’aise dans les contacts « face à face ».",
+"Je joue assez souvent la comédie ; comment faire autrement pour arriver à ses fins ?",
+"Je suis bavard et je coupe la parole aux autres sans m’en rendre compte.",
+"J’ai de l’ambition et je suis prêt à faire ce qu’il faut pour arriver.",
+"Je sais en général qui il faut voir et quand il faut le voir : c’est important pour réussir.",
+"En cas de désaccord, je cherche les compromis réalistes sur la base des intérêts mutuels.",
+"Je préfère jouer carte sur table.",
+"J’ai tendance à remettre à plus tard ce que je peux faire le jour même.",
+"Je laisse souvent un travail en train sans le terminer.",
+"En général, je me présente tel que je suis, sans dissimuler mes sentiments.",
+"Il en faut beaucoup pour m’intimider.",
+"Faire peur aux autres est souvent un bon moyen de prendre du pouvoir.",
+"Quand je me suis fait avoir une fois, je sais prendre ma revanche à l’occasion.",
+"Pour critiquer quelqu’un, il est efficace de lui reprocher de ne pas suivre ses propres principes. Il est forcément d’accord.",
+"Je sais tirer parti du système, je suis débrouillard.",
+"Je suis capable d’être moi-même, tout en continuant d’être accepté socialement.",
+"Quand je ne suis pas d’accord, j’ose le dire sans passion et je me fais entendre.",
+"J’ai le souci de ne pas importuner les autres.",
+"J’ai du mal à prendre parti et à choisir.",
+"Je n’aime pas être la seule personne de mon avis dans un groupe : dans ce cas, je préfère me taire.",
+"Je n’ai pas peur de parler en public.",
+"La vie n’est que rapport de force et lutte.",
+"Je n’ai pas peur de relever des défis dangereux et risqués.",
+"Créer des conflits peut être plus efficace que réduire les tensions.",
+"Jouer la franchise est un bon moyen pour mettre en confiance.",
+"Je sais écouter et je ne coupe pas la parole.",
+"Je mène jusqu’au bout ce que j’ai décidé de faire.",
+"Je n’ai pas peur d’exprimer mes sentiments tels que je les ressens.",
+"Je sais bien faire adhérer les gens et les amener à mes idées.",
+"Flatter tout un chacun reste encore un bon moyen d’obtenir ce que l’on veut.",
+"J’ai du mal à maîtriser mon temps de parole.",
+"Je sais manier l’ironie mordante.",
+"Je suis serviable et facile à vivre ; parfois même je me fais un peu exploiter.",
+"J’aime mieux observer que participer.",
+"Je préfère être dans la coulisse qu’au premier rang.",
+"Je ne pense pas que la manipulation soit une solution efficace.",
+"Il ne faut pas annoncer trop vite ses intentions, c’est maladroit.",
+"Je choque souvent les gens par mes propos.",
+"Je préfère être loup plutôt qu’agneau.",
+"Manipuler les autres est souvent le seul moyen pratique pour obtenir ce que l’on veut.",
+"Je sais en général protester avec efficacité, sans agressivité excessive.",
+"Je trouve que les problèmes ne peuvent être vraiment résolus sans en chercher les causes profondes.",
+"Je n’aime pas me faire mal voir."
+];
+const categories = {
+"Fuite passive":[1,7,15,16,17,25,26,35,36,37,50,51,52,59,60],
+"Attaque agressive":[4,6,10,11,20,21,28,29,30,39,40,48,49,55,56],
+"Manipulation":[3,5,9,12,13,19,22,31,32,41,42,46,47,54,57],
+"Affirmation de soi":[2,8,14,18,23,24,27,33,34,38,43,44,45,53,58]
+};
+const key='chalvin_local_v1'; let state={answers:{}, reflections:{}}; let storageAvailable=true;
+try {const saved=localStorage.getItem(key); if(saved){const v=JSON.parse(saved);if(v && typeof v==='object')state={answers:v.answers||{},reflections:v.reflections||{}}}}catch(e){storageAvailable=false}
+const root=document.getElementById('questions');
+for(let start=0;start<60;start+=10){const section=document.createElement('section');section.className='group';const title=document.createElement('h2');title.textContent=`Questions ${start+1} à ${start+10}`;section.appendChild(title);questions.slice(start,start+10).forEach((q,i)=>{const n=start+i+1, fs=document.createElement('fieldset'), legend=document.createElement('legend');const number=document.createElement('span');number.className='num';number.textContent=n+'.';legend.append(number,document.createTextNode(q));fs.appendChild(legend);const opts=document.createElement('div');opts.className='options';[['vrai','Plutôt vrai'],['faux','Plutôt faux']].forEach(([v,label])=>{const el=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='q'+n;input.value=v;input.checked=state.answers[n]===v;input.addEventListener('change',()=>{state.answers[n]=v;save();render()});el.append(input,document.createTextNode(label));opts.appendChild(el)});fs.appendChild(opts);section.appendChild(fs)});root.appendChild(section)}
+function save(){try{localStorage.setItem(key,JSON.stringify(state));storageAvailable=true}catch(e){storageAvailable=false}document.getElementById('storageStatus').textContent=storageAvailable?'Les réponses sont enregistrées sur cet appareil, si le navigateur autorise le stockage local. Elles ne sont pas synchronisées.':'Enregistrement local indisponible : vos réponses peuvent disparaître en fermant la page. Imprimez ou enregistrez en PDF avant de quitter.'}
+function render(){const count=Array.from({length:60},(_,i)=>state.answers[i+1]).filter(x=>x==='vrai'||x==='faux').length;document.getElementById('progressText').textContent=`${count} / 60`;document.getElementById('bar').style.width=(count/60*100)+'%';document.getElementById('progress').setAttribute('aria-valuenow',count);const status=document.getElementById('status'),scores=document.getElementById('scores');scores.hidden=count!==60;status.textContent=count===60?'Voici vos totaux, calculés selon la grille du document.':`Répondez aux 60 questions pour afficher vos scores. Il en reste ${60-count}.`;scores.replaceChildren();if(count===60){for(const [name,items] of Object.entries(categories)){const row=document.createElement('div');row.className='score';const label=document.createElement('span');label.textContent=name;const number=document.createElement('strong');number.textContent=items.reduce((sum,n)=>sum+(state.answers[n]==='vrai'?1:0),0)+' / 15';row.append(label,number);scores.appendChild(row)}}}
+['r1','r2','r3'].forEach(id=>{const el=document.getElementById(id);el.value=state.reflections[id]||'';el.addEventListener('input',()=>{state.reflections[id]=el.value;save()})});document.getElementById('reset').addEventListener('click',()=>{if(!confirm('Effacer toutes vos réponses et réflexions sur cet appareil ?'))return;state={answers:{},reflections:{}};document.querySelectorAll('input[type=radio]').forEach(x=>x.checked=false);document.querySelectorAll('textarea').forEach(x=>x.value='');save();render();window.scrollTo({top:0,behavior:'smooth'})});render();if(storageAvailable){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){storageAvailable=false}}document.getElementById('storageStatus').textContent=storageAvailable?'Les réponses sont enregistrées sur cet appareil, si le navigateur autorise le stockage local. Elles ne sont pas synchronisées.':'Enregistrement local indisponible : vos réponses peuvent disparaître en fermant la page. Imprimez ou enregistrez en PDF avant de quitter.';
+</script><script src="export.js"></script></body></html>
