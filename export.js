@@ -36,7 +36,7 @@ function buildPdf() {
     }
     y+=after;
   }
-  text('Autodiagnostic de Chalvin',18,3);
+  text('Test machín',18,3);
   text('Document personnel — exercice d’auto-observation, pas un diagnostic.',10,4);
   const answered=Array.from({length:60},(_,i)=>state.answers[i+1]).filter(x=>x==='vrai'||x==='faux').length;
   text('Réponses : '+answered+' / 60',12,3);
