@@ -1,4 +1,4 @@
-# Test machín
+# Autodiagnostic de Chalvin
 
 Questionnaire statique adapté du support Université Paris 8 / L3 Psychologie, d’après Chalvin, D. (1995), *L’affirmation de soi*, ESF. Auto-observation, pas un diagnostic. Les scores reproduisent la grille du document source.
 
